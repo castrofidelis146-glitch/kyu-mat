@@ -1,11 +1,10 @@
-export default function Logo({ className = 'size-10' }) {
+export default function Logo({ className = 'size-9' }) {
   return (
     <svg viewBox="0 0 32 32" className={className} role="img" aria-label="KYU Mart logo">
-      <rect width="32" height="32" rx="8" fill="#15803d" />
-      <path d="M16 4 26.5 8.5 16 13 5.5 8.5Z" fill="#bbf7d0" />
-      <path d="M24 10v4" stroke="#bbf7d0" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M9 16h14l1.6 11H7.4Z" fill="#fff" />
-      <path d="M14.2 19.5v5.5M14.2 22.2l3.8-2.7M15.6 21.4l3.2 3.6" stroke="#15803d" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <rect width="32" height="32" rx="9" fill="#15803d" />
+      <path d="M12 12.5a4 4 0 0 1 8 0" stroke="#fde68a" strokeWidth="1.8" strokeLinecap="round" fill="none" />
+      <path d="M8 12.5h16l1.5 13.5h-19Z" fill="#fff" />
+      <path d="M13.2 17v6.2M13.2 20.4l4-3.4M14.6 19.4l3.2 3.8" stroke="#15803d" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </svg>
   );
 }

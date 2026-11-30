@@ -1,16 +1,23 @@
 @import "tailwindcss";
 @theme {
-  --font-sans: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-brand: #15803d;
-  --color-brand-dark: #166534;
-  --color-brand-tint: #f0fdf4;
-  --color-ink: #14291c;
+  --color-brand-dark: #14532d;
+  --color-brand-tint: #eef4ef;
+  --color-accent: #f59e0b;
+  --color-ink: #111827;
 }
-body { @apply bg-brand-tint text-ink font-sans antialiased; }
-:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
-
 html { scroll-behavior: smooth; scroll-padding-top: 7rem; -webkit-text-size-adjust: 100%; }
-body { overflow-x: hidden; }
+body { background: #f3f4f6; color: var(--color-ink); font-family: var(--font-sans); overflow-x: hidden; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
 img, svg { max-width: 100%; }
-@media (max-width: 640px) { input, select, textarea { font-size: 16px; } } /* stops iOS zoom-on-focus */
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (max-width: 640px) { input, select, textarea { font-size: 16px; } }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.page-enter { animation: page-in .25s ease-out both; }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+.sheet-up { animation: sheet-up .25s ease-out both; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton { background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 37%, #e5e7eb 63%); background-size: 200% 100%; animation: shimmer 1.4s infinite linear; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .page-enter, .sheet-up, .skeleton { animation: none; } }

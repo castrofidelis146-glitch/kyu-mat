@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api, session } from './api.js';
-import { ShieldCheck, Zap, GraduationCap, Megaphone, CirclePlus } from 'lucide-react';
+import { ShieldCheck, Zap, MapPin, Megaphone, CirclePlus } from 'lucide-react';
 import Navbar from './components/Navbar.jsx';
+import BottomNav from './components/BottomNav.jsx';
+import Footer from './components/Footer.jsx';
 import Hero from './components/Hero.jsx';
 import LoginBox from './components/LoginBox.jsx';
 import CategoryGrid from './components/CategoryGrid.jsx';
@@ -14,7 +16,7 @@ import SellerPage from './components/SellerPage.jsx';
 import MyAccount from './components/MyAccount.jsx';
 import AdminPanel from './components/AdminPanel.jsx';
 
-const values = [[ShieldCheck, 'Safe & Trusted', 'Meet on campus, deal with fellow students.'], [Zap, 'Easy to Use', 'Post an item in a minute, search in seconds.'], [GraduationCap, 'Support Students', 'Every sale keeps money within our campus.']];
+const values = [[ShieldCheck, 'Safe & Trusted', 'Chat in the app, meet in public places and rate every seller.'], [Zap, 'Easy to Use', 'List an item in a minute and find what you need in seconds.'], [MapPin, 'All of Kenya', 'Buyers and sellers from every county, close to home.']];
 
 export default function App() {
   const [user, setUser] = useState(session.user());
@@ -43,7 +45,8 @@ export default function App() {
   const openAuth = (m) => {
     setMode(m);
     if (sellerId || dashboard || productId || account || admin) location.hash = '#top';
-    setTimeout(() => document.getElementById('auth')?.scrollIntoView({ behavior: 'smooth' }), 50);
+    window.__kyuAuth = Date.now(); document.dispatchEvent(new Event('kyu:auth'));
+    setTimeout(() => document.getElementById('auth')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
   };
   const toggleFav = async (id) => {
     if (!user) return openAuth('login');
@@ -78,7 +81,7 @@ export default function App() {
     <div id="top">
       <Navbar unread={unread} categories={categories} user={user} onSearch={pick('q')} onCategory={pick('category')} onAuth={openAuth} onPost={openPost}
         onLogout={() => { session.clear(); setUser(null); }} />
-      <main className="mx-auto max-w-7xl px-3 sm:px-4">
+      <main key={route.startsWith('#/') ? route : 'home'} className="page-enter mx-auto max-w-7xl px-3 pb-4 sm:px-4">
         {sellerId ? <SellerPage id={sellerId} user={user} favs={favs} onFav={toggleFav} onAuth={openAuth} />
           : dashboard ? <SellerDashboard />
           : admin ? <AdminPanel />
@@ -99,6 +102,8 @@ export default function App() {
           </section>
         </>}
       </main>
+      <Footer />
+      <BottomNav user={user} unread={typeof unread === 'undefined' ? 0 : unread} route={route} onPost={openPost} onAuth={openAuth} />
       {postOpen && <PostAdForm categories={categories} onClose={() => setPostOpen(false)}
         onCreated={() => { setPostOpen(false); setTick((t) => t + 1); location.hash = '#listings'; }} />}
     </div>
