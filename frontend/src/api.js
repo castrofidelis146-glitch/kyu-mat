@@ -7,7 +7,7 @@ async function req(path, opts = {}) {
     body: opts.body && JSON.stringify(opts.body),
   });
   const data = res.status === 204 ? null : await res.json();
-  if (!res.ok) throw new Error(data?.error || 'Request failed');
+  if (!res.ok) { const e = new Error(data?.error || 'Request failed'); e.status = res.status; e.data = data; throw e; }
   return data;
 }
 export const api = {
@@ -42,6 +42,12 @@ export const api = {
   chatMessages: (id, after = 0) => req(`/chat/conversations/${id}/messages?after=${after}`),
   chatSend: (id, body) => req(`/chat/conversations/${id}/messages`, { method: 'POST', body: { body } }),
   chatUnread: () => req('/chat/unread'),
+  billingStatus: () => req('/billing/status'),
+  pay: (plan, phone) => req('/billing/pay', { method: 'POST', body: { plan, phone } }),
+  payment: (id) => req(`/billing/payments/${id}`),
+  setPhone: (phone_number) => req('/billing/phone', { method: 'POST', body: { phone_number } }),
+  adminPayments: () => req('/billing/admin/payments'),
+  googleLogin: (credential) => req('/auth/google', { method: 'POST', body: { credential } }),
   createProduct: (body) => req('/products', { method: 'POST', body }),
   categories: () => req('/products/categories'),
   login: (body) => req('/auth/login', { method: 'POST', body }),

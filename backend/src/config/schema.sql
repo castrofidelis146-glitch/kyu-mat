@@ -112,3 +112,25 @@ CREATE INDEX IF NOT EXISTS idx_messages_conv ON messages(conversation_id, id);
 CREATE INDEX IF NOT EXISTS idx_messages_unread ON messages(conversation_id, sender_id) WHERE read_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_conv_buyer ON conversations(buyer_id);
 CREATE INDEX IF NOT EXISTS idx_conv_seller ON conversations(seller_id);
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS ads_posted INT NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS paid_ads INT NOT NULL DEFAULT 0;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS unlimited BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE users ALTER COLUMN phone_number DROP NOT NULL;
+CREATE TABLE IF NOT EXISTS payments (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  plan TEXT NOT NULL,
+  amount INT NOT NULL,
+  ads INT,
+  phone TEXT NOT NULL,
+  merchant_request_id TEXT,
+  checkout_request_id TEXT UNIQUE,
+  status TEXT NOT NULL DEFAULT 'PENDING',
+  result_code INT,
+  result_desc TEXT,
+  mpesa_receipt TEXT UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  completed_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS idx_payments_user ON payments(user_id, created_at DESC);

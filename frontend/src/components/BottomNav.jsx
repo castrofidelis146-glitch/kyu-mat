@@ -44,6 +44,7 @@ export default function BottomNav({ user, unread = 0, route = '', onPost, onAuth
             <a href="#/account" className={row}><Package className="size-5 text-brand" />My ads and saved</a>
             <a href="#/dashboard" className={row}><LayoutDashboard className="size-5 text-brand" />Seller dashboard</a>
             {user.is_admin && <a href="#/admin" className={row}><ShieldCheck className="size-5 text-brand" />Admin</a>}
+            {user.is_admin && <a href="#/payments" className={row}><ShieldCheck className="size-5 text-brand" />Payments</a>}
             <button onClick={() => { session.clear(); location.hash = ''; location.reload(); }} className={`${row} w-full text-left`}><LogOut className="size-5 text-brand" />Log out</button>
           </div>
         </div>

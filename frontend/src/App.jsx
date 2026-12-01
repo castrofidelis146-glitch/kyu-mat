@@ -9,6 +9,8 @@ import LoginBox from './components/LoginBox.jsx';
 import CategoryGrid from './components/CategoryGrid.jsx';
 import ProductGrid from './components/ProductGrid.jsx';
 import PostAdForm from './components/PostAdForm.jsx';
+import PostGate from './components/PostGate.jsx';
+import AdminPayments from './components/AdminPayments.jsx';
 import ProductPage from './components/ProductPage.jsx';
 import ChatPage from './components/ChatPage.jsx';
 import SellerDashboard from './components/SellerDashboard.jsx';
@@ -27,6 +29,7 @@ export default function App() {
   const [filters, setFilters] = useState({ category: '', type: '', q: '', sort: 'newest' });
   const [route, setRoute] = useState(location.hash);
   const [postOpen, setPostOpen] = useState(false);
+  const [gate, setGate] = useState(null);
   const [tick, setTick] = useState(0);
   const [favList, setFavList] = useState([]);
   const favs = new Set(favList.map((f) => f.id));
@@ -41,6 +44,7 @@ export default function App() {
   const dashboard = route === '#/dashboard' && !!user;
   const account = route === '#/account' && !!user;
   const admin = route === '#/admin' && !!user?.is_admin;
+  const payments = route === '#/payments' && !!user?.is_admin;
 
   const openAuth = (m) => {
     setMode(m);
@@ -52,7 +56,10 @@ export default function App() {
     if (!user) return openAuth('login');
     try { favs.has(id) ? await api.removeFav(id) : await api.addFav(id); loadFavs(); } catch {}
   };
-  const openPost = () => (user ? setPostOpen(true) : openAuth('register'));
+  const openPost = () => {
+    if (!user) return openAuth('register');
+    api.billingStatus().then((s) => (s.allowed && !s.needs_phone ? setPostOpen(true) : setGate(s))).catch(() => setPostOpen(true));
+  };
   const pick = (k) => (v) => { set(k)(v); if (sellerId || dashboard || productId || account || admin) location.hash = '#listings'; };
 
   useEffect(() => { const h = () => setRoute(location.hash); addEventListener('hashchange', h); return () => removeEventListener('hashchange', h); }, []);
@@ -84,6 +91,7 @@ export default function App() {
       <main key={route.startsWith('#/') ? route : 'home'} className="page-enter mx-auto max-w-7xl px-3 pb-4 sm:px-4">
         {sellerId ? <SellerPage id={sellerId} user={user} favs={favs} onFav={toggleFav} onAuth={openAuth} />
           : dashboard ? <SellerDashboard />
+          : payments ? <AdminPayments />
           : admin ? <AdminPanel />
           : account ? <MyAccount favList={favList} favs={favs} onFav={toggleFav} onChanged={() => { setTick((t) => t + 1); loadFavs(); }} />
           : inChat ? <ChatPage id={chatId} user={user} />
@@ -104,6 +112,7 @@ export default function App() {
       </main>
       <Footer />
       <BottomNav user={user} unread={typeof unread === 'undefined' ? 0 : unread} route={route} onPost={openPost} onAuth={openAuth} />
+      {gate && <PostGate status={gate} user={user} onClose={() => setGate(null)} onReady={() => { setGate(null); setPostOpen(true); }} />}
       {postOpen && <PostAdForm categories={categories} onClose={() => setPostOpen(false)}
         onCreated={() => { setPostOpen(false); setTick((t) => t + 1); location.hash = '#listings'; }} />}
     </div>

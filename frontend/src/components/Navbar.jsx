@@ -57,6 +57,7 @@ export default function Navbar({ categories = [], user, onSearch, onCategory, on
                     <a href="#/account" onClick={() => setMenu(false)} className={item}><Package className="size-4 text-brand" />My ads and saved</a>
                     <a href="#/dashboard" onClick={() => setMenu(false)} className={item}><LayoutDashboard className="size-4 text-brand" />Seller dashboard</a>
                     {user.is_admin && <a href="#/admin" onClick={() => setMenu(false)} className={item}><ShieldCheck className="size-4 text-brand" />Admin</a>}
+                    {user.is_admin && <a href="#/payments" onClick={() => setMenu(false)} className={item}><ShieldCheck className="size-4 text-brand" />Payments</a>}
                     <button onClick={() => { setMenu(false); onLogout(); }} className={`${item} w-full text-left`}><LogOut className="size-4 text-brand" />Log out</button>
                   </div>
                 )}

@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { requireAuth, requireAdmin } from '../middleware/auth.js';
+import { status, pay, getPayment, hook, setPhone, adminPayments } from '../controllers/billingController.js';
+const r = Router();
+r.post('/hook/:secret', hook);
+r.get('/status', requireAuth, status);
+r.post('/pay', requireAuth, pay);
+r.get('/payments/:id', requireAuth, getPayment);
+r.post('/phone', requireAuth, setPhone);
+r.get('/admin/payments', requireAuth, requireAdmin, adminPayments);
+export default r;

@@ -1,4 +1,5 @@
 import { pool, query } from '../config/db.js';
+import { cfg } from '../utils/limits.js';
 const SELECT = `
 SELECT p.id, p.title, p.description, p.price, p.listing_type, p.condition, p.location, p.status, p.created_at,
   c.name AS category, c.slug AS category_slug,
@@ -32,6 +33,14 @@ export const create = async (userId, d) => {
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
+    // posting limit: the first FREE_ADS are free, then paid packs. Admins and unlimited accounts are exempt.
+    const gate = await client.query(
+      `UPDATE users SET ads_posted = ads_posted + 1
+       WHERE id = $1 AND phone_number IS NOT NULL AND (is_admin OR unlimited OR ads_posted < $2::int + paid_ads)`, [userId, cfg().free]);
+    if (!gate.rowCount) {
+      const { rows: [u] } = await client.query('SELECT phone_number FROM users WHERE id = $1', [userId]);
+      throw Object.assign(new Error(u && !u.phone_number ? 'Add your phone number before posting.' : 'You have used all your ads. Unlock more to keep posting.'), { status: 402 });
+    }
     const { rows: [p] } = await client.query(
       `INSERT INTO products (user_id,category_id,title,description,price,listing_type,condition,location)
        VALUES ($1,$2,$3,$4,$5,COALESCE($6::listing_type,'FOR_SALE'),COALESCE($7,'Good Condition'),COALESCE($8,'KYU Main Campus')) RETURNING id`,

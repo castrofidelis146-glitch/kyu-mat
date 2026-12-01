@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Mail, Lock, User, Eye, EyeOff, LogIn, UserPlus } from 'lucide-react';
 import { api, session } from '../api.js';
+import GoogleButton from './GoogleButton.jsx';
 
 const field = 'w-full rounded-lg border border-brand/30 px-3 py-2';
 const cleanPhone = (v) => {
@@ -92,7 +93,7 @@ export default function LoginBox({ mode, setMode, onDone }) {
       {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
       <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand py-2.5 font-semibold text-white hover:bg-brand-dark disabled:opacity-60"><Head className="size-4" />{reg ? 'Create Account' : 'Login'}</button>
       <div className="grid gap-2 text-sm font-semibold">
-        <button type="button" className="flex items-center justify-center gap-2 rounded-lg border border-ink/20 py-2 hover:bg-brand-tint"><Google />Continue with Google</button>
+        <GoogleButton onDone={onDone} onError={setErr} />
         <button type="button" className="flex items-center justify-center gap-2 rounded-lg border border-ink/20 py-2 hover:bg-brand-tint"><Microsoft />Continue with Microsoft</button>
       </div>
       <p className="text-center text-sm">{reg ? 'Already registered?' : 'New here?'}{' '}
