@@ -48,6 +48,22 @@ async function settle(checkoutId, { code, desc, amount, receipt }) {
   }
 }
 
+
+// Builds the address Safaricom calls back. Fixes common typing mistakes in the variables.
+function callbackFor() {
+  const secret = (process.env.MPESA_CALLBACK_SECRET || '').trim();
+  if (!/^[A-Za-z0-9_-]{16,}$/.test(secret)) {
+    console.error('MPESA_CALLBACK_SECRET must be 16+ plain letters or numbers (no spaces or brackets).');
+    throw Object.assign(new Error('Payments are not set up correctly yet.'), { status: 503 });
+  }
+  const full = (process.env.MPESA_CALLBACK_URL || '').trim().replace(/^["']|["']$/g, '');
+  if (full) return full;
+  let base = (process.env.PUBLIC_API_URL || '').trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(base)) base = 'https://' + base;
+  base = base.replace(/^http:\/\//i, 'https://').replace(/\/api$/i, '');
+  return `${base}/api/billing/hook/${secret}`;
+}
+
 export const pay = wrap(async (req, res) => {
   if (!mpesaConfigured()) return res.status(503).json({ error: 'Payments are not set up yet. Please try again later.' });
   const plan = req.body.plan;
@@ -64,10 +80,10 @@ export const pay = wrap(async (req, res) => {
   const c = cfg();
   const amount = plan === 'UNLIMITED' ? c.priceUnlimited : c.pricePack;
   const ads = plan === 'PACK' ? c.packAds : null;
-  const callbackUrl = `${process.env.PUBLIC_API_URL.replace(/\/+$/, '')}/api/billing/hook/${process.env.MPESA_CALLBACK_SECRET}`;
+  const callbackUrl = callbackFor();
   let r;
   try { r = await stkPush({ phone: phone.slice(1), amount, reference: 'KYUMart', desc: plan === 'PACK' ? 'Ad pack' : 'Unlimited', callbackUrl }); }
-  catch (e) { console.error('STK push failed:', e.message, e.daraja?.errorCode || ''); return res.status(502).json({ error: 'Could not start the M-Pesa payment. Check the number and try again.' }); }
+  catch (e) { console.error('STK push failed:', e.message, e.daraja?.errorCode || '', '| callback sent:', callbackUrl.replace(/\/hook\/.+$/, '/hook/<secret>')); return res.status(502).json({ error: 'Could not start the M-Pesa payment. Check the number and try again.' }); }
   const { rows: [p] } = await query('INSERT INTO payments (user_id, plan, amount, ads, phone, merchant_request_id, checkout_request_id) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id',
     [uid, plan, amount, ads, phone, r.MerchantRequestID, r.CheckoutRequestID]);
   res.status(201).json({ payment_id: p.id });
